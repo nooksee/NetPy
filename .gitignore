@@ -1,0 +1,12 @@
+# build output and work folders (the work folders normally live outside the checkout: ~/.cache/netpy-build)
+/dist/
+/build/
+/cache/
+# Python
+__pycache__/
+*.py[cod]
+/.venv/
+.pytest_cache/
+*.egg-info/
+# NetBeans/NetPy project metadata
+/nbproject/

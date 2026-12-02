@@ -1,0 +1,39 @@
+[build-system]
+requires = ["hatchling"]
+build-backend = "hatchling.build"
+
+[project]
+name = "netpy"
+dynamic = ["version"]
+description = "Builds NetPy: Apache NetBeans 32, trimmed, with Maven, Java editing and the NetPy Python, markdown and AI Coder plugins, packed with an installer for Ubuntu"
+readme = "README.md"
+license = "Apache-2.0"
+license-files = ["LICENSE", "NOTICE"]
+requires-python = ">=3.14"
+authors = [{ name = "the NetPy authors" }]
+classifiers = [
+  "Programming Language :: Python :: 3.14",
+  "Operating System :: POSIX :: Linux",
+  "Topic :: Software Development :: Build Tools",
+]
+dependencies = []
+
+[project.optional-dependencies]
+test = ["pytest"]
+
+[project.scripts]
+netpy-build = "netpy_build.cli:main"
+
+[project.urls]
+Source = "https://github.com/nooksee/NetPy"
+
+[tool.hatch.version]
+path = "src/netpy_build/__init__.py"
+
+[tool.hatch.build.targets.wheel]
+packages = ["src/netpy_build"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+pythonpath = ["src"]
+addopts = "-ra"

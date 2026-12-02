@@ -1,0 +1,6 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="256" height="256" viewBox="0 0 256 256">
+  <title>NetPy</title>
+  <rect x="8" y="8" width="240" height="240" rx="48" fill="#1b3a5c"/>
+  <path d="M60 196V60h26l60 92V60h26v136h-26l-60-92v92z" fill="#f4c542"/>
+  <circle cx="196" cy="188" r="18" fill="#4b8bbe"/>
+</svg>

@@ -1,0 +1,63 @@
+{
+  "netpy": {
+    "version": "32.2.0",
+    "about": "NetPy: Apache NetBeans 32, trimmed, with Maven and Java editing, the NetPy Python, markdown and AI Coder plugins, and nb-javac built in"
+  },
+  "netbeans": {
+    "file": "netbeans-32-bin.zip",
+    "url": "https://archive.apache.org/dist/netbeans/netbeans/32/netbeans-32-bin.zip",
+    "sha512": "f4a7e6587492e5f88776e16a0d1c702fd82a83bfdc176d621e7764fb93318c22999371e00f06576053cad2a8aa28c85db4ef4ed125b4568948c9f1cd8f3f0c24",
+    "license": "Apache-2.0 (with the third-party licences listed in its own LICENSE and licenses/ folder)"
+  },
+  "jdk": {
+    "file": "OpenJDK21U-jdk_x64_linux_hotspot_21.0.13.1_2.tar.gz",
+    "url": "https://github.com/adoptium/temurin21-binaries/releases/download/jdk-21.0.13.1%2B2/OpenJDK21U-jdk_x64_linux_hotspot_21.0.13.1_2.tar.gz",
+    "sha256": "bb8a93f9ae6e7a693b2b721e85dbeff26ae1a77447985a8d7afcdd9c7cf6222e",
+    "dir": "jdk-21.0.13.1+2",
+    "license": "GPL-2.0 with the Classpath Exception (Eclipse Temurin)"
+  },
+  "nbjavac": {
+    "file": "org-netbeans-libs-nbjavacapi-RELEASE320.nbm",
+    "url": "https://repo1.maven.org/maven2/org/netbeans/modules/org-netbeans-libs-nbjavacapi/RELEASE320/org-netbeans-libs-nbjavacapi-RELEASE320.nbm",
+    "sha1": "1972876dff13dbbf480107c491d1ecead5a04d8b",
+    "sha256": "f6a41410980571f3d8abdf99eb9272dbe5e88dca6dd1ee20fc81c60b0116e4eb",
+    "signature": {
+      "url": "https://repo1.maven.org/maven2/org/netbeans/modules/org-netbeans-libs-nbjavacapi/RELEASE320/org-netbeans-libs-nbjavacapi-RELEASE320.nbm.asc",
+      "keys": "https://downloads.apache.org/netbeans/KEYS",
+      "fingerprint": "8FE1C26F15E0320E740BAED84A2601CEDA9382F3"
+    },
+    "license": "GPL-2.0 with the Classpath Exception"
+  },
+  "plugins": [
+    {
+      "name": "NetPy-Python",
+      "repo": "https://github.com/nooksee/NetPy-Python.git",
+      "branch": "netpy",
+      "commit": "881fea6fc1eea467a771644a0ac0cf28585edfa9",
+      "upstream": "https://github.com/albilu/netbeansPython",
+      "maven": ["clean", "verify", "-Dnetbeans.release.version=RELEASE320", "-Dgpg.skip=true", "-Dnext.version=1.9.91.8"],
+      "nbm": "target/python-1.9.91.8.nbm",
+      "license": "GPL-3.0"
+    },
+    {
+      "name": "NetPy-Markdown",
+      "repo": "https://github.com/nooksee/NetPy-Markdown.git",
+      "branch": "netpy",
+      "commit": "286d1215dbff7b3ac2a68f7693e2d9ef2fe0fcaa",
+      "upstream": "https://github.com/moacirrf/netbeans-markdown",
+      "maven": ["clean", "verify"],
+      "nbm": "target/netbeans-markdown-6.1.nbm",
+      "license": "GPL-3.0-or-later"
+    },
+    {
+      "name": "STELANetBeansPlugin",
+      "repo": "https://github.com/nooksee/STELANetBeansPlugin.git",
+      "branch": "stela",
+      "commit": "1f78c83a2d8135c4f752afdc5cc7c078c694c68f",
+      "upstream": "https://github.com/chrisjq/AICoderNetBeansPlugin",
+      "maven": ["clean", "verify"],
+      "nbm": "target/AiCoderNetbeansPlugin-1.6.8.nbm",
+      "license": "MIT"
+    }
+  ]
+}

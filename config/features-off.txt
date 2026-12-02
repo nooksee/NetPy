@@ -1,0 +1,6 @@
+# Modules that Features on Demand holds off (ergonomics/config/Modules, enabled=false) and that NetPy leaves off,
+# although the plan keeps them. Every other planned module that the base list or the plugins need is switched on
+# by netpy-build assemble, as activating its feature would. See base-changes.txt.
+org.netbeans.modules.websvc.jaxwsmodelapi
+org.netbeans.modules.websvc.saas.api
+org.netbeans.modules.websvc.saas.codegen

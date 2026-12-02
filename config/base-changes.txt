@@ -1,0 +1,23 @@
+How config/base-modules.txt came to be, and each change to it since.
+
+Start (2026-12-01): the 260 modules that were switched on in the maintainer's own stripped NetBeans 32 install
+(not published), read from that install's module list; 258 after two corrections made the same day:
+- added org.netbeans.modules.ide.branding: it holds the IDE's branding (the launcher icons, core_nb.jar and the
+  other *_nb.jar locale jars that brand kept platform modules); without it the product reads "Apache NetBeans
+  Platform Dev", and the launcher's icon and window class do not match. Found by an independent review.
+- removed org.netbeans.modules.websvc.jaxwsmodelapi, websvc.saas.api and websvc.saas.codegen: Features on
+  Demand (ergonomics/config/Modules) keeps them switched off in a full install. Found by the same review. They
+  return in the planned set through the closure, because kept modules need them, and stay switched off there.
+
+NetPy 32.2.0 (2026-12-01), at the maintainer's request: Maven projects, so each plugin fork opens as a project.
+Added 14 modules, chosen one by one rather than as NetBeans' kits: maven.kit needs ide.kit, which brings back
+66 modules of the IDE cluster that the stripped install had left out (HTML, CSS, Go, YAML and others).
+- Maven: maven, maven.grammar (pom.xml editing), maven.refactoring, maven.repository;
+- Java editing: java.editor, java.navigation, java.hints, java.hints.ui, refactoring.java;
+- Java platforms and tests: java.j2seplatform, junit.ui;
+- the Java debugger: debugger.jpda.ui, debugger.jpda.projects, java.debug.
+With what they need, the plan grows by 45 modules and about 36 MB of module jars.
+Features on Demand holds 17 of the modules NetPy now needs off in a fresh install (ergonomics/config/Modules,
+enabled=false), Maven and the Java editor among them: the first install test of 32.2.0 found them installed but
+off. netpy-build assemble now switches on every planned module that the base list and the plugins need, as
+activating its feature would, except those named in features-off.txt (the three websvc modules above).
