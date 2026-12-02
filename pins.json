@@ -72,7 +72,7 @@
       "file": "nb-javac-jdk-27+26-sources.jar",
       "url": "https://repo1.maven.org/maven2/com/dukescript/nbjavac/nb-javac/jdk-27%2B26/nb-javac-jdk-27%2B26-sources.jar",
       "sha256": "91e9e4efa4ca5e42a36a829be94423a1c73c8c23a1893e679393db705113ab4f",
-      "covers": "nb-javac jdk-27+26 (app/java/modules/ext/nb-javac-jdk-27-26.jar and -api.jar, by sha1 the artifacts Apache NetBeans 32 names)",
+      "covers": "nb-javac jdk-27+26 (app/netpy/modules/ext/nb-javac-jdk-27-26.jar and -api.jar, by sha1 the artifacts Apache NetBeans 32 names)",
       "license": "GPL-2.0-only WITH Classpath-exception-2.0"
     },
     {
