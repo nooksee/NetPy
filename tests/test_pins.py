@@ -30,4 +30,4 @@ def test_the_shipped_pins_are_complete():
         assert any(a in p[key] for a in ('sha512', 'sha256', 'sha1')) and p[key]['url'].startswith('https://')
     for plug in p['plugins']:
         assert len(plug['commit']) == 40 and plug['repo'].startswith('https://github.com/nooksee/')
-        assert plug['nbm'].startswith('target/') and plug['branch'] in ('netpy', 'stela')
+        assert plug['nbm'].startswith('target/') and plug['branch'] == 'netpy'

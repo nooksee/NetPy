@@ -55,7 +55,7 @@ NetPy Markdown plugin (a fork of moacirrf/netbeans-markdown)
 AI Coder plugin (a fork of chrisjq/AICoderNetBeansPlugin)
   MIT License, Copyright (c) 2026 Chris Quin; the text is in
   app/netpy/licenses/kiwi.ingenuity.aicoder.AiCoderNetbeansPlugin.txt.
-  Source: https://github.com/nooksee/STELANetBeansPlugin at the commit BUILD.txt names (branch stela);
+  Source: https://github.com/nooksee/NetPy-AICoder at the commit BUILD.txt names (branch netpy);
   upstream https://github.com/chrisjq/AICoderNetBeansPlugin
 
 nb-javac for NetBeans 32 (org-netbeans-libs-nbjavacapi RELEASE320)

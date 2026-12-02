@@ -7,7 +7,7 @@ NetPy is Apache NetBeans 32, trimmed, with everything for Python work built in:
 - **Maven and Java**: NetBeans' own Maven support, Java editing, JUnit results and the Java debugger, so a Maven
   project (such as each of the plugin forks below) opens as a project.
 - **Markdown**: the NetPy Markdown plugin (our fork of moacirrf/netbeans-markdown).
-- **AI coding agents**: the AI Coder plugin, from our fork STELANetBeansPlugin (of chrisjq/AICoderNetBeansPlugin).
+- **AI coding agents**: the AI Coder plugin, from our fork NetPy-AICoder (of chrisjq/AICoderNetBeansPlugin).
   It gives each Claude process its own hook settings instead of writing them into the shared
   `~/.claude/settings.json`.
 - **nb-javac**: Apache's build for NetBeans 32, so the Java parts NetBeans needs work without a download.
@@ -69,7 +69,7 @@ Each plugin is a Maven project in its own fork:
 | --- | --- | --- |
 | [nooksee/NetPy-Python](https://github.com/nooksee/NetPy-Python) | `netpy` | albilu/netbeansPython |
 | [nooksee/NetPy-Markdown](https://github.com/nooksee/NetPy-Markdown) | `netpy` | moacirrf/netbeans-markdown |
-| [nooksee/STELANetBeansPlugin](https://github.com/nooksee/STELANetBeansPlugin) | `stela` | chrisjq/AICoderNetBeansPlugin |
+| [nooksee/NetPy-AICoder](https://github.com/nooksee/NetPy-AICoder) | `netpy` | chrisjq/AICoderNetBeansPlugin |
 
 Clone a fork on its branch and open its folder in NetPy (**File → Open Project**). NetPy builds and tests it with
 Maven. A NetPy build always uses the exact commit in `pins.json`, not the branch head.

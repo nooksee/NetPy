@@ -50,9 +50,9 @@
       "license": "GPL-3.0-or-later"
     },
     {
-      "name": "STELANetBeansPlugin",
-      "repo": "https://github.com/nooksee/STELANetBeansPlugin.git",
-      "branch": "stela",
+      "name": "NetPy-AICoder",
+      "repo": "https://github.com/nooksee/NetPy-AICoder.git",
+      "branch": "netpy",
       "commit": "d3854868a2462cf32376600276c0fa05b3d2e44a",
       "upstream": "https://github.com/chrisjq/AICoderNetBeansPlugin",
       "maven": ["clean", "verify"],
