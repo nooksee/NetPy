@@ -3,11 +3,12 @@
 pins.json "sources" names each source archive by URL and sha256, and says which shipped parts it covers
 ("covers") and under which licence. `netpy-build sources` downloads each one into the cache (if absent), checks it
 against its pin, and lays the release's source set out in DIST/netpy-<version>-sources/ with SOURCES.txt, which
-names, for each shipped part, the file that holds its source. The binary release is published together with that
+names, for each shipped part, the file that holds its source, and packs that set as one tar (the release asset). The binary release is published together with that
 set, so the GPL-2.0 (with the Classpath Exception), LGPL and EPL parts come with their source and need no written
 offer.
 """
 import shutil
+import subprocess
 from pathlib import Path
 
 from . import fetch, pins
@@ -37,5 +38,10 @@ def collect(cache: Path, dist: Path, version: str) -> Path:
                   '  from:    %s' % e['url'], '  sha256:  %s' % e['sha256'], '']
     (out / 'SOURCES.txt').write_text('\n'.join(lines))
     total = sum(x.stat().st_size for x in out.iterdir())
-    print('sources: %d archives, %.1f MB, in %s' % (len(entries), total / 1e6, out))
+    # one release asset, so every file keeps its name (a release may rename an asset holding '+')
+    tar = dist / (out.name + '.tar')
+    subprocess.run(['tar', '--owner=0', '--group=0', '--numeric-owner', '--sort=name', '-C', str(dist), '-cf', str(tar),
+                    out.name], check=True)
+    (dist / (tar.name + '.sha256')).write_text('%s  %s\n' % (pins.digest(tar), tar.name))
+    print('sources: %d archives, %.1f MB, in %s and %s' % (len(entries), total / 1e6, out, tar.name))
     return out
