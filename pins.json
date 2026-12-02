@@ -1,6 +1,6 @@
 {
   "netpy": {
-    "version": "32.2.1",
+    "version": "32.2.2",
     "about": "NetPy: Apache NetBeans 32, trimmed, with Maven and Java editing, the NetPy Python, markdown and AI Coder plugins, and nb-javac built in"
   },
   "netbeans": {
