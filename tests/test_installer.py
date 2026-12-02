@@ -65,3 +65,69 @@ def test_folder_names_netpy_cannot_start_from_are_refused(fake_package, name):
     r = subprocess.run(['bash', str(pkg / 'install.sh'), '--prefix', str(home / name)], capture_output=True, text=True,
                        env={'HOME': str(home), 'PATH': '/usr/bin:/bin'})
     assert r.returncode == 2 and 'cannot start from' in r.stdout, r.stdout
+
+
+OLD_HOOK = {'matcher': '*', 'hooks': [{'type': 'http', 'url': 'http://127.0.0.1:43123/'}]}
+MINE = {'matcher': 'Bash', 'hooks': [{'type': 'command', 'command': 'echo mine'}]}
+
+
+def claude_settings(home, groups):
+    import json
+    d = home / '.claude'
+    d.mkdir()
+    f = d / 'settings.json'
+    f.write_text(json.dumps({'model': 'x', 'hooks': {'PreToolUse': groups}}))
+    return f
+
+
+def test_a_leftover_aicoder_hook_is_refused_and_nothing_changes(fake_package):
+    pkg, home = fake_package
+    f = claude_settings(home, [OLD_HOOK, MINE])
+    before = f.read_bytes()
+    r = subprocess.run(['bash', str(pkg / 'install.sh'), '--prefix', str(home / 'np')], capture_output=True, text=True,
+                       env={'HOME': str(home), 'PATH': '/usr/bin:/bin'})
+    assert r.returncode == 2 and 'AI Coder 1.6.8' in r.stdout and '127.0.0.1' not in r.stdout
+    assert f.read_bytes() == before and not (home / 'np').exists()
+
+
+def test_the_removal_keeps_a_copy_and_takes_only_the_old_hook(fake_package):
+    import json
+    pkg, home = fake_package
+    f = claude_settings(home, [OLD_HOOK, MINE])
+    before = f.read_bytes()
+    r = subprocess.run(['bash', str(pkg / 'install.sh'), '--prefix', str(home / 'np'), '--remove-old-aicoder-hook'],
+                       capture_output=True, text=True, env={'HOME': str(home), 'PATH': '/usr/bin:/bin'})
+    assert 'removed 1 old AI Coder hook' in r.stdout, r.stdout + r.stderr
+    copies = list((home / '.claude').glob('settings.json.netpy-backup-*'))
+    assert len(copies) == 1 and copies[0].read_bytes() == before
+    d = json.loads(f.read_text())
+    assert d['hooks']['PreToolUse'] == [MINE] and d['model'] == 'x'
+
+
+def test_a_users_own_http_hook_is_not_taken_for_the_old_one(fake_package):
+    pkg, home = fake_package
+    f = claude_settings(home, [{'matcher': 'Bash', 'hooks': [{'type': 'http', 'url': 'http://localhost:8080/log'}]}])
+    before = f.read_bytes()
+    r = subprocess.run(['bash', str(pkg / 'install.sh'), '--prefix', str(home / 'np')], capture_output=True, text=True,
+                       env={'HOME': str(home), 'PATH': '/usr/bin:/bin'})
+    assert 'AI Coder 1.6.8' not in r.stdout and f.read_bytes() == before
+
+
+def test_uninstall_purge_keeps_a_copy_of_the_settings_first(tmp_path):
+    import tarfile
+    home = tmp_path / 'home'
+    prefix = home / '.local' / 'share' / 'netpy'
+    (prefix / 'netpy').mkdir(parents=True)
+    (prefix / 'bin').mkdir()
+    (prefix / 'netpy' / 'BUILD.txt').write_text('NetPy test\n')
+    (prefix / 'netpy' / 'TOP-LEVEL.txt').write_text('bin\nnetpy\nnetpy.svg\n')
+    (prefix / 'mine.txt').write_text('not NetPy')
+    (home / '.netpy' / '32' / 'config').mkdir(parents=True)
+    (home / '.netpy' / '32' / 'config' / 'a.xml').write_text('setting')
+    r = subprocess.run(['bash', str(SCRIPTS[1]), '--prefix', str(prefix), '--purge'], capture_output=True, text=True,
+                       env={'HOME': str(home), 'PATH': '/usr/bin:/bin'})
+    assert r.returncode == 0, r.stdout + r.stderr
+    kept = list(home.glob('netpy-settings-*.tar.gz'))
+    assert len(kept) == 1 and '.netpy/32/config/a.xml' in tarfile.open(kept[0]).getnames()
+    assert not (home / '.netpy').exists()
+    assert (prefix / 'mine.txt').exists() and not (prefix / 'bin').exists()   # only NetPy's own names go

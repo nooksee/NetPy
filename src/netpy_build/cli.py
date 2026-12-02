@@ -10,8 +10,10 @@
   netpy-build test         install the package into a throwaway home, twice (the second with --replace), and
                            start it there, hidden, opening a small Maven project
   netpy-build pack         pack dist/netpy-<version>-linux-x64.tar.gz and its .sha256
+  netpy-build sources      lay out dist/netpy-<version>-sources/: the corresponding source of every copyleft part
 
   netpy-build lock         not part of all: write a new config/pylsp.lock from what PyPI serves today
+  netpy-build lock-jars    not part of all: write config/bundled-jars.lock from the assembled package
 
 Work folders live outside the checkout (see netpy_build/paths.py): $NETPY_WORK or ~/.cache/netpy-build.
 """
@@ -21,7 +23,7 @@ import subprocess
 import sys
 from pathlib import Path
 
-from . import __version__, assemble, fetch, lock, pins, plan, prime, testinstall, xvfb
+from . import __version__, assemble, fetch, lock, pins, plan, prime, sources, testinstall, xvfb
 from .paths import check_checkout, build, cache, dist, REPO
 
 
@@ -43,7 +45,8 @@ def step(name, fn, *a):
 def main(argv=None) -> int:
     ap = argparse.ArgumentParser(prog='netpy-build', description=__doc__.split('\n')[0])
     ap.add_argument('command', nargs='?', default='all',
-                    choices=['all', 'fetch', 'toolchain', 'plugins', 'plan', 'assemble', 'prime', 'test', 'pack', 'lock'])
+                    choices=['all', 'fetch', 'toolchain', 'plugins', 'plan', 'assemble', 'prime', 'test', 'pack',
+                             'sources', 'lock', 'lock-jars'])
     args = ap.parse_args(argv)
     check_checkout()
     if pins.load()['netpy']['version'] != __version__:
@@ -53,6 +56,14 @@ def main(argv=None) -> int:
     archive_zip, nbjavac = _extra_inputs(c)
     cmd = args.command
 
+    if cmd == 'lock-jars':
+        rows = assemble.jar_hashes(pkg / 'app' / 'netpy')
+        if not rows:
+            raise SystemExit('refused: no assembled package with bundled jars at %s' % pkg)
+        head = [l for l in assemble.JARS_LOCK.read_text().splitlines() if l.startswith('#')]
+        assemble.JARS_LOCK.write_text('\n'.join(head + rows) + '\n')
+        print('wrote %s: %d jars' % (assemble.JARS_LOCK, len(rows)))
+        return 0
     if cmd == 'lock':
         text = lock.make()
         print('wrote %s: %d packages' % (lock.LOCK, len(lock.read())))
@@ -91,6 +102,8 @@ def main(argv=None) -> int:
                         '-C', str(pkgroot), '-czf', str(out), pkg.name], check=True)
         (d / (out.name + '.sha256')).write_text('%s  %s\n' % (pins.digest(out), out.name))
         print('%s (%d bytes)\n%s' % (out, out.stat().st_size, (d / (out.name + '.sha256')).read_text().strip()))
+    if cmd in ('all', 'sources'):
+        step('sources', sources.collect, c, dist(), __version__)
     return 0
 
 

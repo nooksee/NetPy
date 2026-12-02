@@ -94,10 +94,33 @@ def configure(conf: Path) -> None:
     if '-J-Xmx' in s.split(o, 1)[1].split('"', 1)[0]:
         raise SystemExit('refused: netbeans.conf already sets -J-Xmx')
     rep(o, o + '-J-Xmx4g -J-Dnetbeans.python.lsp.dir=\\"${BASEDIR}/%s/pythonlsp\\" '
-           '-J-Daicoder.store.dir=\\"${DEFAULT_USERDIR_ROOT}/.aicoder\\" ' % CLUSTER)
+           '-J-Daicoder.store.dir=\\"${DEFAULT_USERDIR_ROOT}/.aicoder\\" '
+           '-J-Djavafx.cachedir=\\"${DEFAULT_CACHEDIR_ROOT}/openjfx\\" ' % CLUSTER)
     s = (CHANGED + 'the user folder and cache roots (~/.netpy, ~/.cache/netpy), the bundled Java\n# (${BASEDIR}/jdk), '
-         '-J-Xmx4g, -J-Dnetbeans.python.lsp.dir and -J-Daicoder.store.dir. The archive\'s own file is netbeans.conf.orig.\n') + s
+         '-J-Xmx4g, -J-Dnetbeans.python.lsp.dir, -J-Daicoder.store.dir and\n# -J-Djavafx.cachedir. The archive\'s own file is netbeans.conf.orig.\n') + s
     conf.write_text(s)
+
+
+JARS_LOCK = REPO / 'config' / 'bundled-jars.lock'
+
+
+def jar_hashes(cdir: Path) -> list:
+    """['<sha256>  modules/ext/...jar'] for every jar the plugins bundle, sorted by path."""
+    ext = cdir / 'modules' / 'ext'
+    return ['%s  %s' % (pins.digest(j), j.relative_to(cdir).as_posix())
+            for j in sorted(ext.rglob('*.jar'), key=lambda j: j.relative_to(cdir).as_posix())]
+
+
+def check_jars(cdir: Path, lock: Path = JARS_LOCK) -> int:
+    """Refuse, loudly, unless the bundled jars are exactly those of config/bundled-jars.lock, byte for byte."""
+    want = [l for l in lock.read_text().splitlines() if l.strip() and not l.startswith('#')]
+    have = jar_hashes(cdir)
+    if have != want:
+        gone, new = sorted(set(want) - set(have)), sorted(set(have) - set(want))
+        raise SystemExit('refused: the bundled jars differ from %s\n  locked, not found:\n    %s\n  found, not locked:\n    %s\n'
+                         'If the change is meant, run netpy-build lock-jars, review the lock and commit it.'
+                         % (lock.name, '\n    '.join(gone) or '-', '\n    '.join(new) or '-'))
+    return len(have)
 
 
 def switch_on(app: Path, codenames: set) -> list:
@@ -278,12 +301,20 @@ def assemble(cache: Path, keep_file: Path, outdir: Path, plugins: list) -> Path:
         if (d / 'update_tracking').is_dir():
             (d / '.lastModified').touch()
 
+    print('bundled jars match config/bundled-jars.lock: %d' % check_jars(cdir))
     shutil.copy2(REPO / 'pins.json', cdir / 'pins.json')
     from . import thirdparty
     n_libs = thirdparty.write(cdir, cache / 'm2', cdir / 'THIRD-PARTY.txt')
     print('licence texts: %d; bundled libraries listed: %d' % (len(list((cdir / 'licenses').iterdir())), n_libs))
     for f in ('README.md', 'LICENSE', 'NOTICE'):
         shutil.copy2(REPO / f, top / f)
+    with open(top / 'NOTICE', 'a') as f:
+        f.write('\nThe exact sources of this package (from pins.json)\n')
+        for key in ('netbeans', 'jdk', 'nbjavac'):
+            f.write('  %s: %s\n' % (p[key]['file'], p[key]['url']))
+        for pl in p['plugins']:
+            f.write('  %s: %s commit %s (branch %s; tag netpy-%s)\n' % (pl['name'], pl['repo'], pl['commit'], pl['branch'], version))
+        f.write('  NetPy itself: https://github.com/nooksee/NetPy (tag v%s)\n' % version)
     for f in ('install.sh', 'uninstall.sh'):
         shutil.copy2(REPO / 'installer' / f, top / f)
     (top / 'share').mkdir()

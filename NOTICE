@@ -77,7 +77,11 @@ The Python language server and its packages (python-lsp-server and the others in
 The libraries the plugins bundle
   Each listed in app/netpy/THIRD-PARTY.txt with its Maven coordinates and licence.
 
-Source for the GPL-2.0 and LGPL parts of a binary release
-  A NetPy binary release (the netpy-<version>-linux-x64.tar.gz on the Releases page) is published together with
-  the corresponding source of nb-javac, Temurin, OpenJFX, openhtmltopdf and jediterm-pty, or with a written offer
-  for it; the release notes say which. This repository itself carries no binaries.
+Source for the copyleft parts of a binary release
+  Each NetPy binary release (netpy-<version>-linux-x64.tar.gz on the Releases page) is published together with
+  the corresponding source of every GPL, LGPL, EPL and MPL part it ships, as the files netpy-<version>-sources/*
+  beside it; their SOURCES.txt says which file holds the source of which part. They are pinned by URL and SHA-256
+  in pins.json ("sources"): the bundled Java (Temurin), nb-javac, OpenJFX, night-config, jediterm-pty, pty4j,
+  openhtmltopdf, libzmq (inside the pyzmq wheel), and the NetPy Python and Markdown plugins. JNA and dulwich are
+  taken under Apache-2.0, one of their two licences; the pure-Python wheels carry their own source. No written
+  offer is made, because none is needed. This repository itself carries no binaries.

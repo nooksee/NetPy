@@ -4,7 +4,8 @@
 #   uninstall.sh [--prefix DIR] [--purge]
 #
 #   --prefix DIR   the NetPy folder (default: the install this script sits in, else ~/.local/share/netpy)
-#   --purge        also remove your NetPy settings and cache (~/.netpy, ~/.cache/netpy)
+#   --purge        also remove your NetPy settings and cache (~/.netpy, ~/.cache/netpy); a copy of the settings
+#                  is kept first, as ~/netpy-settings-<time>.tar.gz
 #
 # It removes only what the installer put there: the names the package installs inside DIR (then DIR itself,
 # if nothing else is left), the command ~/.local/bin/netpy and the launcher entry when they point at DIR. It
@@ -73,6 +74,11 @@ fi
 OLDS=$(ls -d -- "$PREFIX".old-* "$PREFIX".incoming-* 2>/dev/null || true)
 [ -z "$OLDS" ] || say "earlier NetPy installs moved aside by --replace (or a stopped install's copy) are still there; remove them yourself when no longer wanted: $(echo $OLDS)"
 if [ -n "$PURGE" ]; then
+  if [ -d "$HOME/.netpy" ]; then
+    KEEP=$HOME/netpy-settings-$(date '+%Y%m%d-%H%M%S').tar.gz
+    tar -C "$HOME" -czf "$KEEP" .netpy
+    say "kept a copy of your settings as $KEEP"
+  fi
   rm -rf -- "$HOME/.netpy" "$HOME/.cache/netpy"; say "removed ~/.netpy and ~/.cache/netpy"
 else
   say "kept your settings in ~/.netpy and the cache in ~/.cache/netpy (use --purge to remove them)"

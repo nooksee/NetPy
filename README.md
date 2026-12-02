@@ -14,7 +14,8 @@ NetPy is Apache NetBeans 32, trimmed, with everything for Python work built in:
 - **Its own Java**: Eclipse Temurin 21, inside the install. Nothing else needs installing.
 
 NetPy keeps its settings in `~/.netpy` and its cache in `~/.cache/netpy`, and writes nothing under `~/.netbeans`,
-so it never mixes with a stock NetBeans.
+so it never mixes with a stock NetBeans. AI Coder keeps each session's memory and logs in `~/.ai-coder`, as it
+does in any IDE.
 
 ## Install (Ubuntu 26.04 and later, x86_64)
 
@@ -43,8 +44,12 @@ with another Python, the installer says why it could not make the server. NetPy'
 the first start instead, which needs the network and the `python3-venv` package.
 
 To remove NetPy, run `~/.local/share/netpy/netpy/uninstall.sh`; add `--purge` to remove `~/.netpy` and
-`~/.cache/netpy` too. It removes only what the installer put there, and lists any earlier install that
-`--replace` moved aside.
+`~/.cache/netpy` too (a copy of your settings is kept first, as `~/netpy-settings-<time>.tar.gz`). It removes only
+what the installer put there, and lists any earlier install that `--replace` moved aside.
+
+If an earlier AI Coder (1.6.8) left its hook in `~/.claude/settings.json`, the installer stops and says so, before
+it changes anything. Remove that hook yourself, or run the installer with `--remove-old-aicoder-hook`, which keeps a
+dated copy of the file and removes exactly that hook.
 
 ## A first start
 
@@ -113,7 +118,10 @@ The steps of `netpy-build all`:
    there, hidden, opening a small Maven project, and check that it calls itself NetPy, that every module loads,
    that nothing is installed on that start, that the project opens, and that nothing is written under
    `~/.netbeans`. Last, uninstall it;
-8. **pack**: pack `dist/netpy-<version>-linux-x64.tar.gz`, with no user or group names in it, and its `.sha256`.
+8. **pack**: pack `dist/netpy-<version>-linux-x64.tar.gz`, with no user or group names in it, and its `.sha256`;
+   it refuses a tree that has not passed step 7 as it is;
+9. **sources**: lay out `dist/netpy-<version>-sources/`, the corresponding source of every copyleft part the package
+   ships (pinned in `pins.json` by URL and SHA-256), which each binary release is published with.
 
 ## Updating a part
 
@@ -121,6 +129,8 @@ Every input is pinned:
 
 - **The NetBeans archive, the JDK, nb-javac and each plugin's fork and commit**: in `pins.json`.
 - **The Python language server's 137 packages**: in `config/pylsp.lock`, one wheel each, by its SHA-256.
+- **The libraries the plugins bundle**: in `config/bundled-jars.lock`, each jar by its SHA-256; a build whose jars
+  differ in any way stops (`netpy-build lock-jars` writes a new lock, for review).
 
 To take a newer plugin, commit to its fork's branch, put the new commit in `pins.json`, and run `./build.sh`. To
 take a newer Python server, run `netpy-build lock` (it writes a new lock from what PyPI serves that day), review

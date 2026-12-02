@@ -2,14 +2,19 @@
 # NetPy installer, for Ubuntu 26.04 and later on x86_64. It needs no root and writes nothing outside the
 # current user's home folder.
 #
-#   ./install.sh [--prefix DIR] [--replace]
+#   ./install.sh [--prefix DIR] [--replace] [--remove-old-aicoder-hook]
 #
 #   --prefix DIR   the NetPy folder itself (default: ~/.local/share/netpy). It must not exist yet, unless it
 #                  holds an earlier NetPy and --replace is given.
 #   --replace      move an earlier NetPy at DIR aside (to DIR.old-<time>) instead of refusing; nothing is
 #                  deleted
+#   --remove-old-aicoder-hook
+#                  remove the hook AI Coder 1.6.8 left in ~/.claude/settings.json (step 0), keeping a dated copy of
+#                  the file first; without it the installer refuses while that hook is there
 #
 # What it does:
+#   0. refuses, before changing anything, while ~/.claude/settings.json holds the hook AI Coder 1.6.8 wrote (an
+#      http hook to this machine that answers only while that plugin runs); NetPy's AI Coder never writes it;
 #   1. copies the app (NetBeans 32 trimmed, the plugins, its own Java) to the prefix;
 #   2. makes the Python plugin's language server there, offline, from the wheels in this package, each checked
 #      by its sha256 (pythonlsp/pylsp.lock), with the system's Python 3.14. If that cannot be done it says why,
@@ -19,7 +24,6 @@
 #   4. empties NetPy's cache (~/.cache/netpy/32), which NetPy rebuilds, so no list of old modules is used;
 #   5. adds the launcher entry "NetPy" and the command ~/.local/bin/netpy, unless something that is not
 #      NetPy's is there already;
-#   6. warns of a leftover AI Coder 1.6.8 hook in ~/.claude/settings.json, which NetPy's AI Coder never writes.
 # To remove NetPy: netpy/uninstall.sh inside the install, or uninstall.sh beside this file.
 set -euo pipefail
 say() { printf 'NetPy: %s\n' "$*"; }
@@ -27,10 +31,12 @@ usage() { awk 'NR > 1 && /^#/ { sub(/^# ?/, ""); print; next } NR > 1 { exit }' 
 
 PREFIX=
 REPLACE=
+REMOVE_HOOK=
 while [ $# -gt 0 ]; do
   case $1 in
     --prefix) PREFIX=${2:?--prefix needs a folder}; shift 2;;
     --replace) REPLACE=1; shift;;
+    --remove-old-aicoder-hook) REMOVE_HOOK=1; shift;;
     -h|--help) usage; exit 0;;
     *) echo "unknown option: $1 (see --help)" >&2; exit 2;;
   esac
@@ -68,6 +74,59 @@ case "$PREFIX/" in "$HOMER/.netpy/"*) say "refused: $PREFIX is inside NetPy's se
 
 if "$PY" -I "$HERE/share/nbrunning.py" "$PREFIX" >/dev/null 2>&1; then
   say "NetPy is running from $PREFIX; close it first"; exit 3
+fi
+
+# 0. a leftover hook of AI Coder 1.6.8 in Claude's shared settings
+HOOKPY=$(cat <<'PYEOF'
+import json, re, shutil, sys, time
+# exactly the shape AI Coder 1.6.8 wrote into Claude's shared settings: a PreToolUse group with matcher "*" holding
+# an http hook to this machine at a bare port. "count" prints how many; "remove" keeps a dated copy of the file,
+# then drops exactly those hooks (and a group left empty) and prints the copy's name. Nothing else is read out.
+mode, path = sys.argv[1], sys.argv[2]
+def old(h):
+    return (isinstance(h, dict) and h.get('type') == 'http' and isinstance(h.get('url'), str)
+            and re.fullmatch(r'http://(127\.0\.0\.1|localhost|\[::1\]):[0-9]+/', h['url']) is not None)
+try:
+    d = json.load(open(path))
+    groups = d.get('hooks', {}).get('PreToolUse', [])
+    n = sum(1 for g in groups if isinstance(g, dict) and g.get('matcher') == '*' for h in g.get('hooks', []) if old(h))
+except Exception:
+    sys.exit(0)
+if mode == 'count':
+    print(n or '')
+elif mode == 'remove' and n:
+    copy = '%s.netpy-backup-%s' % (path, time.strftime('%Y%m%d-%H%M%S'))
+    shutil.copy2(path, copy)
+    kept = []
+    for g in groups:
+        if isinstance(g, dict) and g.get('matcher') == '*':
+            g = dict(g, hooks=[h for h in g.get('hooks', []) if not old(h)])
+            if not g['hooks']:
+                continue
+        kept.append(g)
+    d['hooks']['PreToolUse'] = kept
+    if not kept:
+        del d['hooks']['PreToolUse']
+    with open(path + '.netpy-new', 'w') as f:
+        json.dump(d, f, indent=2)
+        f.write('\n')
+    shutil.copymode(path, path + '.netpy-new')
+    import os
+    os.replace(path + '.netpy-new', path)
+    print(copy)
+PYEOF
+)
+CS=$HOME/.claude/settings.json
+if [ -f "$CS" ]; then
+  N=$("$PY" -I -c "$HOOKPY" count "$CS" 2>/dev/null || true)
+  if [ -n "$N" ] && [ -z "$REMOVE_HOOK" ]; then
+    say "refused: ~/.claude/settings.json holds $N PreToolUse hook(s) of the shape AI Coder 1.6.8 wrote (an http hook to this machine). Nothing was changed."
+    say "  Remove it yourself from \"hooks\" in that file, or run again with --remove-old-aicoder-hook (a dated copy of the file is kept first)."
+    exit 2
+  elif [ -n "$N" ]; then
+    COPY=$("$PY" -I -c "$HOOKPY" remove "$CS")
+    say "removed $N old AI Coder hook(s) from ~/.claude/settings.json; the file as it was is kept as $COPY"
+  fi
 fi
 
 STAMP=$(date '+%Y%m%d-%H%M%S')
@@ -197,33 +256,6 @@ with open(out, 'w') as f:
 EOF
 else
   say "left $D as it is: it is not NetPy's"
-fi
-
-# 6. a leftover hook of AI Coder 1.6.8 in Claude's shared settings: an http hook to this machine, which answers
-#    only while that plugin runs. NetPy's AI Coder gives each Claude process its own hook instead.
-if [ -f "$HOME/.claude/settings.json" ]; then
-  HOOKS=$("$PY" -I - "$HOME/.claude/settings.json" <<'EOF' 2>/dev/null || true
-import json, re, sys
-# exactly the shape AI Coder 1.6.8 wrote: a PreToolUse group with matcher "*" holding an http hook to this machine
-# at a bare port; only the count is printed, never a URL or any other part of the settings
-try:
-    d = json.load(open(sys.argv[1]))
-    n = 0
-    for g in d.get('hooks', {}).get('PreToolUse', []):
-        if isinstance(g, dict) and g.get('matcher') == '*':
-            for h in g.get('hooks', []):
-                if (isinstance(h, dict) and h.get('type') == 'http' and isinstance(h.get('url'), str)
-                        and re.fullmatch(r'http://(127\.0\.0\.1|localhost|\[::1\]):[0-9]+/', h['url'])):
-                    n += 1
-    print(n or '')
-except Exception:
-    pass
-EOF
-)
-  if [ -n "$HOOKS" ]; then
-    say "WARNING: ~/.claude/settings.json holds $HOOKS PreToolUse hook(s) of the shape AI Coder 1.6.8 wrote (an http hook to this machine)."
-    say "  NetPy's AI Coder does not use it. Remove it from \"hooks\" in ~/.claude/settings.json yourself; this installer does not edit Claude's settings."
-  fi
 fi
 
 { echo "NetPy $VERSION installed $(date -u '+%Y-%m-%dT%H:%M:%SZ') into $PREFIX"

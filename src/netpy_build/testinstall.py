@@ -115,8 +115,9 @@ def test_install(pkg: Path, extra_modules=()) -> None:
             fails.append('the Python plugin wrote %s into the install' % f)
         if not (userdir / '.pythonlsp' / f).is_file():
             fails.append('the Python plugin did not write %s into the user folder' % f)
-    if (home / '.netbeans').exists():
-        fails.append('something wrote under ~/.netbeans: %s' % sorted(p.name for p in (home / '.netbeans').iterdir()))
+    for stray in ('.netbeans', '.openjfx'):
+        if (home / stray).exists():
+            fails.append('something wrote ~/%s: %s' % (stray, sorted(p.name for p in (home / stray).iterdir())))
     opened = maven_project_opened(userdir, proj, t / 'trial' / 'cache')
     if opened is not True:
         fails.append('the Maven project did not open as a Maven project (%s)' % opened)

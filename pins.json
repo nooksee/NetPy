@@ -1,6 +1,6 @@
 {
   "netpy": {
-    "version": "32.2.0",
+    "version": "32.2.1",
     "about": "NetPy: Apache NetBeans 32, trimmed, with Maven and Java editing, the NetPy Python, markdown and AI Coder plugins, and nb-javac built in"
   },
   "netbeans": {
@@ -53,11 +53,175 @@
       "name": "STELANetBeansPlugin",
       "repo": "https://github.com/nooksee/STELANetBeansPlugin.git",
       "branch": "stela",
-      "commit": "1f78c83a2d8135c4f752afdc5cc7c078c694c68f",
+      "commit": "d3854868a2462cf32376600276c0fa05b3d2e44a",
       "upstream": "https://github.com/chrisjq/AICoderNetBeansPlugin",
       "maven": ["clean", "verify"],
       "nbm": "target/AiCoderNetbeansPlugin-1.6.8.nbm",
       "license": "MIT"
     }
-  ]
+  ],
+  "sources": [
+    {
+      "file": "OpenJDK21U-jdk-sources_21.0.13.1_2.tar.gz",
+      "url": "https://github.com/adoptium/temurin21-binaries/releases/download/jdk-21.0.13.1%2B2/OpenJDK21U-jdk-sources_21.0.13.1_2.tar.gz",
+      "sha256": "427e3eaec042f61c93258b5a42c86f3ddbad45a2ba95132dd4a3e3c07414bc8c",
+      "covers": "the bundled Java, Eclipse Temurin 21.0.13.1+2 (app/jdk); the release asset of the same Adoptium release",
+      "license": "GPL-2.0-only WITH Classpath-exception-2.0"
+    },
+    {
+      "file": "nb-javac-jdk-27+26-sources.jar",
+      "url": "https://repo1.maven.org/maven2/com/dukescript/nbjavac/nb-javac/jdk-27%2B26/nb-javac-jdk-27%2B26-sources.jar",
+      "sha256": "91e9e4efa4ca5e42a36a829be94423a1c73c8c23a1893e679393db705113ab4f",
+      "covers": "nb-javac jdk-27+26 (app/java/modules/ext/nb-javac-jdk-27-26.jar and -api.jar, by sha1 the artifacts Apache NetBeans 32 names)",
+      "license": "GPL-2.0-only WITH Classpath-exception-2.0"
+    },
+    {
+      "file": "nb-javac-jdk-21u-sources.jar",
+      "url": "https://repo1.maven.org/maven2/com/dukescript/nbjavac/nb-javac/jdk-21u/nb-javac-jdk-21u-sources.jar",
+      "sha256": "cff3584ccad1110af4a7d7b45879981b283002b2c74bbeef27edade8e5ebf6fa",
+      "covers": "the classfile, javap and annotation classes that nb-javac jdk-27+26 carries over, byte for byte, from nb-javac jdk-21u",
+      "license": "GPL-2.0-only WITH Classpath-exception-2.0"
+    },
+    {
+      "file": "jdk8u121-b13-AnnotationInvocationHandler.java",
+      "url": "https://raw.githubusercontent.com/openjdk/jdk8u/jdk8u121-b13/jdk/src/share/classes/sun/reflect/annotation/AnnotationInvocationHandler.java",
+      "sha256": "13f8914f69c6f2b4c4dbcdfa0b665f00c2493cb698ca48f20b4b257b6ab3c87c",
+      "covers": "nb-javac's nbjavac.sun.annotation.AnnotationInvocationHandler, compiled by nb-javac jdk-21u from OpenJDK 8u121-b13 (openjdk/jdk8u tag jdk8u121-b13)",
+      "license": "GPL-2.0-only WITH Classpath-exception-2.0"
+    },
+    {
+      "file": "jdk8u121-b13-AnnotationParser.java",
+      "url": "https://raw.githubusercontent.com/openjdk/jdk8u/jdk8u121-b13/jdk/src/share/classes/sun/reflect/annotation/AnnotationParser.java",
+      "sha256": "28ef94c9ad6d2bd61e484cf0d1d93ddb95698e3b5686aa9181d94c72005165d4",
+      "covers": "nb-javac's nbjavac.sun.annotation.AnnotationParser, compiled by nb-javac jdk-21u from OpenJDK 8u121-b13 (openjdk/jdk8u tag jdk8u121-b13)",
+      "license": "GPL-2.0-only WITH Classpath-exception-2.0"
+    },
+    {
+      "file": "jdk8u121-b13-AnnotationType.java",
+      "url": "https://raw.githubusercontent.com/openjdk/jdk8u/jdk8u121-b13/jdk/src/share/classes/sun/reflect/annotation/AnnotationType.java",
+      "sha256": "ea05786d12e93454d225c01764302489b4a7f119273f006e47b6a9d4179625fe",
+      "covers": "nb-javac's nbjavac.sun.annotation.AnnotationType, compiled by nb-javac jdk-21u from OpenJDK 8u121-b13 (openjdk/jdk8u tag jdk8u121-b13)",
+      "license": "GPL-2.0-only WITH Classpath-exception-2.0"
+    },
+    {
+      "file": "jdk8u121-b13-AnnotationTypeMismatchExceptionProxy.java",
+      "url": "https://raw.githubusercontent.com/openjdk/jdk8u/jdk8u121-b13/jdk/src/share/classes/sun/reflect/annotation/AnnotationTypeMismatchExceptionProxy.java",
+      "sha256": "73c8e37949ac5c947364ef971c205d983fc759878932f3d97d46bdaa69b796a4",
+      "covers": "nb-javac's nbjavac.sun.annotation.AnnotationTypeMismatchExceptionProxy, compiled by nb-javac jdk-21u from OpenJDK 8u121-b13 (openjdk/jdk8u tag jdk8u121-b13)",
+      "license": "GPL-2.0-only WITH Classpath-exception-2.0"
+    },
+    {
+      "file": "jdk8u121-b13-EnumConstantNotPresentExceptionProxy.java",
+      "url": "https://raw.githubusercontent.com/openjdk/jdk8u/jdk8u121-b13/jdk/src/share/classes/sun/reflect/annotation/EnumConstantNotPresentExceptionProxy.java",
+      "sha256": "4b3e3fb58b7f0eb892f61ca617ee6a1d2b106bb5120aeb4aa1c882a50cfd8dc0",
+      "covers": "nb-javac's nbjavac.sun.annotation.EnumConstantNotPresentExceptionProxy, compiled by nb-javac jdk-21u from OpenJDK 8u121-b13 (openjdk/jdk8u tag jdk8u121-b13)",
+      "license": "GPL-2.0-only WITH Classpath-exception-2.0"
+    },
+    {
+      "file": "jdk8u121-b13-ExceptionProxy.java",
+      "url": "https://raw.githubusercontent.com/openjdk/jdk8u/jdk8u121-b13/jdk/src/share/classes/sun/reflect/annotation/ExceptionProxy.java",
+      "sha256": "6e4292fca55f2a8400a65c89ef91f0702070769885aae4e8e9c6daf7b9c62cef",
+      "covers": "nb-javac's nbjavac.sun.annotation.ExceptionProxy, compiled by nb-javac jdk-21u from OpenJDK 8u121-b13 (openjdk/jdk8u tag jdk8u121-b13)",
+      "license": "GPL-2.0-only WITH Classpath-exception-2.0"
+    },
+    {
+      "file": "jfx-20+1.tar.gz",
+      "url": "https://github.com/openjdk/jfx/archive/refs/tags/20%2B1.tar.gz",
+      "sha256": "c6f1f75b208a30ff66d47e7ed0941dd99fafc613cfbe654391c80083237f53d4",
+      "covers": "OpenJFX 20-ea+1 (the javafx-* jars and their native libraries in the Python plugin, app/netpy/modules/ext/io.github.albilu.python/org-openjfx); openjdk/jfx tag 20+1",
+      "license": "GPL-2.0-only WITH Classpath-exception-2.0; bundled parts LGPL-2.1 (GStreamer, GLib, WebKit) and others, as in its source"
+    },
+    {
+      "file": "night-config-core-3.6.7-sources.jar",
+      "url": "https://repo1.maven.org/maven2/com/electronwill/night-config/core/3.6.7/core-3.6.7-sources.jar",
+      "sha256": "dfd6bdea5472a48ef635538fc4907eecf3fc6ac3d11a9b4ea5591d3613dd2ffe",
+      "covers": "night-config core 3.6.7 (the Python plugin)",
+      "license": "LGPL-3.0"
+    },
+    {
+      "file": "night-config-toml-3.6.7-sources.jar",
+      "url": "https://repo1.maven.org/maven2/com/electronwill/night-config/toml/3.6.7/toml-3.6.7-sources.jar",
+      "sha256": "3a20db19264a63e0e4c2ea1dbe7833ecf303edb36ee4be6786631dc160a0ea17",
+      "covers": "night-config toml 3.6.7 (the Python plugin)",
+      "license": "LGPL-3.0"
+    },
+    {
+      "file": "jediterm-pty-2.42-sources.jar",
+      "url": "https://packages.jetbrains.team/maven/p/ij/intellij-dependencies/org/jetbrains/jediterm/jediterm-pty/2.42/jediterm-pty-2.42-sources.jar",
+      "sha256": "fb2862d128f34cfff8ba3ef886ef1f30423e84d3aee1b7231c85b67b6065c027",
+      "covers": "jediterm-pty 2.42 (the Python plugin)",
+      "license": "LGPL-3.0"
+    },
+    {
+      "file": "pty4j-0.12.35-sources.jar",
+      "url": "https://repo1.maven.org/maven2/org/jetbrains/pty4j/pty4j/0.12.35/pty4j-0.12.35-sources.jar",
+      "sha256": "a643c137c788badad24565d4136c6140d4d5569e3ff8cc616419582dc61473db",
+      "covers": "pty4j 0.12.35, its Java classes (the Python plugin)",
+      "license": "EPL-1.0"
+    },
+    {
+      "file": "pty4j-c8ddfda478cf5ec55f3ea5c4eb9bb6d9f7d50cdc.tar.gz",
+      "url": "https://github.com/JetBrains/pty4j/archive/c8ddfda478cf5ec55f3ea5c4eb9bb6d9f7d50cdc.tar.gz",
+      "sha256": "21585e222859264746400aaeff80062b27395be80e7bddf499844cc9c96e8940",
+      "covers": "pty4j 0.12.35, its native helpers (libpty, spawn-helper and others; the repository has no tags: the commit of the 0.12.35 upload)",
+      "license": "EPL-1.0"
+    },
+    {
+      "file": "openhtmltopdf-core-1.0.10-sources.jar",
+      "url": "https://repo1.maven.org/maven2/com/openhtmltopdf/openhtmltopdf-core/1.0.10/openhtmltopdf-core-1.0.10-sources.jar",
+      "sha256": "5141399fb43b64f249e938ec9e8e1748f9664c0c2c13d18df407dbdbb9e68421",
+      "covers": "openhtmltopdf core 1.0.10 (the Markdown plugin)",
+      "license": "LGPL-2.1-or-later"
+    },
+    {
+      "file": "openhtmltopdf-pdfbox-1.0.10-sources.jar",
+      "url": "https://repo1.maven.org/maven2/com/openhtmltopdf/openhtmltopdf-pdfbox/1.0.10/openhtmltopdf-pdfbox-1.0.10-sources.jar",
+      "sha256": "24663bf4e50ada11ac388912ef19290e5b2b2b1eae7bd474f4c7ad2044322113",
+      "covers": "openhtmltopdf pdfbox 1.0.10 (the Markdown plugin)",
+      "license": "LGPL-2.1-or-later"
+    },
+    {
+      "file": "openhtmltopdf-rtl-support-1.0.10-sources.jar",
+      "url": "https://repo1.maven.org/maven2/com/openhtmltopdf/openhtmltopdf-rtl-support/1.0.10/openhtmltopdf-rtl-support-1.0.10-sources.jar",
+      "sha256": "82eae7d75bf8e4f99214c2b480cefdd0956c34ddea257426dfb853ee6deb0bdd",
+      "covers": "openhtmltopdf rtl-support 1.0.10 (the Markdown plugin)",
+      "license": "LGPL-2.1-or-later"
+    },
+    {
+      "file": "openhtmltopdf-jsoup-dom-converter-1.0.0-sources.jar",
+      "url": "https://repo1.maven.org/maven2/com/openhtmltopdf/openhtmltopdf-jsoup-dom-converter/1.0.0/openhtmltopdf-jsoup-dom-converter-1.0.0-sources.jar",
+      "sha256": "f913e0a755cc415b33e666af6ea6e90b2f8cfedf1c6b52d55dbce33124ac1fd1",
+      "covers": "openhtmltopdf jsoup-dom-converter 1.0.0 (the Markdown plugin)",
+      "license": "LGPL-2.1-or-later"
+    },
+    {
+      "file": "pyzmq-27.3.0.tar.gz",
+      "url": "https://files.pythonhosted.org/packages/e2/e1/ea46ab0d707219c098065a37d2add5b53d3b124241aa19429bcd0863e5b4/pyzmq-27.3.0.tar.gz",
+      "sha256": "bbedb3d1d99babc625f1dd9d7438acefd442b36b75073fd6bc1ef7c0a4b96d56",
+      "covers": "pyzmq 27.3.0 (a compiled wheel of the Python language server, pythonlsp/wheels)",
+      "license": "BSD-3-Clause, with libzmq below"
+    },
+    {
+      "file": "zeromq-4.3.5.tar.gz",
+      "url": "https://github.com/zeromq/libzmq/releases/download/v4.3.5/zeromq-4.3.5.tar.gz",
+      "sha256": "6653ef5910f17954861fe72332e68b03ca6e4d9c7160eb3a8de5a5a913bfab43",
+      "covers": "libzmq 4.3.5, bundled inside the pyzmq 27.3.0 wheel",
+      "license": "MPL-2.0"
+    },
+    {
+      "file": "NetPy-Python-881fea6fc1eea467a771644a0ac0cf28585edfa9.tar.gz",
+      "url": "https://github.com/nooksee/NetPy-Python/archive/881fea6fc1eea467a771644a0ac0cf28585edfa9.tar.gz",
+      "sha256": "fb4480af4c2567a66c23b9e1dc099571f13a33692dd2743556f4fc59d0c83b6b",
+      "covers": "the NetPy-Python plugin (app/netpy), built from this commit by NetPy's recipe (github.com/nooksee/NetPy, pins.json gives the Maven arguments)",
+      "license": "GPL-3.0"
+    },
+    {
+      "file": "NetPy-Markdown-286d1215dbff7b3ac2a68f7693e2d9ef2fe0fcaa.tar.gz",
+      "url": "https://github.com/nooksee/NetPy-Markdown/archive/286d1215dbff7b3ac2a68f7693e2d9ef2fe0fcaa.tar.gz",
+      "sha256": "e39a29f78c125f24ba6fd15cb8f43b992991ce06a0817695d1ad999c75357f7e",
+      "covers": "the NetPy-Markdown plugin (app/netpy), built from this commit by NetPy's recipe (github.com/nooksee/NetPy, pins.json gives the Maven arguments)",
+      "license": "GPL-3.0-or-later"
+    }
+  ],
+  "sources_not_needed": ["JNA 5.13.0 and 5.19.1: taken under Apache-2.0, one of its two licences (LGPL-2.1-or-later OR Apache-2.0)", "dulwich 1.2.22: taken under Apache-2.0, one of its two licences (Apache-2.0 OR GPL-2.0-or-later)", "pure-Python wheels under copyleft licences (astroid, docstring-to-markdown, pylint, pytoolconfig, rope, certifi, pathspec): each wheel holds its own source"]
 }
