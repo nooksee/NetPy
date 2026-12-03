@@ -97,14 +97,19 @@ def main(argv=None) -> int:
         d.mkdir(exist_ok=True)
         out = d / ('netpy-%s-linux-x64.tar.gz' % __version__)
         print('\n== pack', flush=True)
-        # no owner or group names of the build account in a public file
-        subprocess.run(['tar', '--owner=0', '--group=0', '--numeric-owner', '--sort=name',
-                        '-C', str(pkgroot), '-czf', str(out), pkg.name], check=True)
+        pack_tar(pkgroot, pkg.name, out)
         (d / (out.name + '.sha256')).write_text('%s  %s\n' % (pins.digest(out), out.name))
         print('%s (%d bytes)\n%s' % (out, out.stat().st_size, (d / (out.name + '.sha256')).read_text().strip()))
     if cmd in ('all', 'sources'):
         step('sources', sources.collect, c, dist(), __version__)
     return 0
+
+
+def pack_tar(root, name, out):
+    """Pack root/name as out: owner and group 0 by number, so no name of the build account is in a public file, and
+    nothing writable by group or others, so that the tree root unpacks is one the installer accepts through sudo."""
+    subprocess.run(['tar', '--owner=0', '--group=0', '--numeric-owner', '--mode=go-w', '--sort=name',
+                    '-C', str(root), '-czf', str(out), name], check=True)
 
 
 if __name__ == '__main__':

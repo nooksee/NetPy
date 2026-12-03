@@ -1,9 +1,32 @@
 """Shared helpers: small synthetic NetBeans archives and jars, built in memory. No test reads the network,
 the real home or a real NetBeans."""
 import io
+import os
+import subprocess
 import zipfile
 
 import pytest
+
+
+def shell_quoted(text):
+    """text as the scripts print it in a command to type: bash's printf %q, in the scripts' locale (none set)."""
+    return subprocess.run(['bash', '-c', 'printf %q "$1"', '-', str(text)], env={'PATH': '/usr/bin:/bin'},
+                          capture_output=True, text=True, errors='surrogateescape', check=True).stdout
+
+
+def outside(said, folder):
+    """said (str or bytes) with each spelling of folder, a test's own tmp_path, replaced by <tmp>: as given, as the
+    kernel names it, and as the scripts quote it in a command to type. A check that a program does not say something
+    looks at what it says outside the test's own folder, so a host folder above tmp_path whose name holds the words is
+    not taken for them; the names a test made below tmp_path stay as they are."""
+    forms = {str(folder), os.path.realpath(folder)}
+    forms |= {shell_quoted(f) for f in forms}
+    for f in sorted(forms, key=len, reverse=True):
+        if isinstance(said, bytes):
+            said = said.replace(os.fsencode(f), b'<tmp>')
+        else:
+            said = said.replace(f, '<tmp>')
+    return said
 
 
 def jar_bytes(manifest: dict, extra: dict = None) -> bytes:

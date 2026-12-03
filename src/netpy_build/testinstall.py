@@ -66,7 +66,7 @@ def test_install(pkg: Path, extra_modules=()) -> None:
     app = home / '.local' / 'share' / 'netpy'
     desktop = home / '.local' / 'share' / 'applications' / 'netpy.desktop'
     for need in (app / 'bin' / 'netbeans', home / '.local' / 'bin' / 'netpy', desktop, home / '.netpy' / '32' / 'config' / 'Toolbars',
-                 app / 'netpy' / 'uninstall.sh', app / 'netpy' / 'nbrunning.py', app / 'netpy' / 'TOP-LEVEL.txt',
+                 app / 'netpy' / 'uninstall.sh', app / 'netpy' / 'nbrunning.py', app / 'netpy' / 'nbguard.py', app / 'netpy' / 'TOP-LEVEL.txt',
                  app / 'netpy' / 'pythonlsp' / '.venv' / 'bin' / 'python', app / 'netpy' / 'licenses', app / 'netpy' / 'THIRD-PARTY.txt'):
         if not (need.exists() or need.is_symlink()):
             raise SystemExit('FAIL: the install is incomplete: no %s' % need)

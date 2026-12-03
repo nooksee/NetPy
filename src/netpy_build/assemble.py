@@ -321,6 +321,7 @@ def assemble(cache: Path, keep_file: Path, outdir: Path, plugins: list) -> Path:
     for f in ('netpy.svg',):
         shutil.copy2(REPO / 'installer' / f, top / 'share' / f)
     shutil.copy2(Path(__file__).with_name('running.py'), top / 'share' / 'nbrunning.py')
+    shutil.copy2(Path(__file__).with_name('guard.py'), top / 'share' / 'nbguard.py')
     shutil.copytree(REPO / 'defaults', top / 'defaults')
     (top / 'VERSION').write_text(version + '\n')
     # what the uninstaller may remove: every top-level name of the app, and the icon the installer adds

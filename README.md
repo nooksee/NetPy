@@ -31,9 +31,52 @@ cd netpy-*/
 ./install.sh
 ```
 
-No root is needed. NetPy goes to `~/.local/share/netpy`; `--prefix DIR` names another folder for NetPy itself
-(the installer refuses the home folder and shared folders such as `~/.local`). The installer adds **NetPy** to
-the applications grid and the command `netpy`, but never over a file that is not NetPy's.
+No root is needed. NetPy goes to `~/.local/share/netpy`; `--prefix DIR` names another folder for NetPy itself.
+The installer refuses the home folder, shared folders such as `~/.local`, and any folder that is, holds or lies
+inside NetPy's settings or cache folder, links followed. Before it changes anything, it also refuses a settings or
+cache folder that is a link leading nowhere (a disk that is not mounted, say), or that lies under one (such as
+`~/.cache`), and a cache folder that overlaps the settings, since it empties the cache. It adds **NetPy** to the applications grid and the
+command `netpy`, but never over a file that is not NetPy's.
+
+To install NetPy for root to own, in a folder such as `/opt/netpy`, unpack the release as root and run its
+installer through sudo:
+
+```bash
+sha256sum -c netpy-*-linux-x64.tar.gz.sha256
+sudo tar -xzf netpy-<version>-linux-x64.tar.gz -C /usr/local/src
+sudo /usr/local/src/netpy-<version>/install.sh --prefix /opt/netpy
+```
+
+The app is then root's, and no one else can change it, an AI agent running as you included. Root runs what is in
+the package, so through sudo the installer refuses a package that is not root's, or that lies where anyone but root
+may change it (such as one you unpacked yourself), and a folder that anyone but root may write, that has a default
+access list (ACL) giving what root makes in it to others, or that you may not reach (NetPy runs as you). It takes
+the target folder as you name it, and follows no link on the way to it but root's own, so a link someone else left
+cannot decide where root installs; a target in your home folder is refused as named. It works from `/`, so nothing
+in the folder you start it from is read, and it takes that folder, and its own, from the system rather than from
+the path your shell kept, so a link changed after you went through it cannot pick another package, or another
+install to remove. Your settings, your cache, the launcher entry and the command `netpy` are still made as you, and
+every look into your home folder is done as you, never as root. Before it installs, and again just before it moves
+aside or removes an install, it checks that no NetPy runs from it, whosever it is. It sees a NetPy that runs from
+the install by its arguments, by the files the system names under the install (what each NetBeans process runs, has
+open and has mapped), and by device and inode where the same file system is seen under another name (a NetPy in a
+container or behind a bind mount); it never follows the names in another program's command line, and it learns the
+install's own files without following a link or opening a file, through sudo only in an install that is root's
+alone. It may not see a NetPy that reaches the install through an overlay across file systems, a btrfs subvolume, or
+a mount that was detached while NetPy held a file open through it, nor one that holds only a folder of the install
+under another name; where the system hides processes from one another (/proc mounted with hidepid) it may not see a
+NetPy of another account, nor, when root has less than full power, as in some containers, a NetPy that root has no
+power over; and it takes a file really named `... (deleted)` for a removed one: close NetPy before you replace or
+remove it. If it cannot tell (through sudo, one such case is a NetBeans that ends after root has read its command
+line and is not yet cleared from the system's process list, where that command line does not name the install), it
+leaves the install as it is, and says why. A copy of the check (`netpy/nbrunning.py`) that is missing, or cut short
+by more than its last line feed, never lets it go on: it is taken as "could not be checked", or, cut so short that
+nothing of the check runs, as "NetPy is running", which is a refusal too, never "none". Install a newer NetPy the
+same way with `--replace`, and remove it with `sudo /opt/netpy/netpy/uninstall.sh`, which removes only the install it
+is in, one root owns, outside your home folder. Keep both the unpacked release and the install on the system's own
+disks, as `/usr/local/src` and `/opt` are: a disk you mounted yourself (a USB disk, or a disk image file of yours)
+can be changed outside root's reach, whoever its files say they belong to. Without sudo, the installer refuses a
+folder you may not write; outside your home folder it names the sudo commands to use instead.
 
 To install a newer NetPy over an earlier one, add `--replace`. The earlier one is moved aside to
 `<prefix>.old-<time>`, not deleted. Your settings in `~/.netpy` stay as they are, and the Python plugin's settings
@@ -44,8 +87,10 @@ with another Python, the installer says why it could not make the server. NetPy'
 the first start instead, which needs the network and the `python3-venv` package.
 
 To remove NetPy, run `~/.local/share/netpy/netpy/uninstall.sh`; add `--purge` to remove `~/.netpy` and
-`~/.cache/netpy` too (a copy of your settings is kept first, as `~/netpy-settings-<time>.tar.gz`). It removes only
-what the installer put there, and lists any earlier install that `--replace` moved aside.
+`~/.cache/netpy` too (a copy of your settings is kept first, as `~/netpy-settings-<time>.tar.gz`). Where either of
+them is a link, or the settings hold a link, `--purge` leaves both as they are and says so. It removes only what
+the installer put there (each name it removes is checked first), never an install that holds your settings, and
+lists any earlier install that `--replace` moved aside.
 
 If an earlier AI Coder (1.6.8) left its hook in `~/.claude/settings.json`, the installer stops and says so, before
 it changes anything. Remove that hook yourself, or run the installer with `--remove-old-aicoder-hook`, which keeps a
