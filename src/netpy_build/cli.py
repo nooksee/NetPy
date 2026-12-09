@@ -80,12 +80,12 @@ def main(argv=None) -> int:
         shutil.rmtree(plugdir, ignore_errors=True)
         with xvfb.display(90) as disp:
             step('plugins', fetch.build_plugins, c, plugdir, disp)
+    if cmd in ('all', 'plan', 'assemble'):
+        nbms = assemble.resolve_plugins(c, plugdir)
     if cmd in ('all', 'plan'):
-        nbms = sorted(plugdir.glob('*.nbm')) + [nbjavac]
         for line in step('plan', plan.plan, archive_zip, REPO / 'config' / 'base-modules.txt', keep, nbms):
             print(line)
     if cmd in ('all', 'assemble'):
-        nbms = sorted(plugdir.glob('*.nbm')) + [nbjavac]
         step('assemble', assemble.assemble, c, keep, pkgroot, nbms)
     if cmd in ('all', 'prime'):
         step('prime', prime.prime, pkg)

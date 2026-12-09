@@ -51,6 +51,18 @@ NetPy Markdown plugin (a fork of moacirrf/netbeans-markdown)
   upstream https://github.com/moacirrf/netbeans-markdown
   It bundles openhtmltopdf 1.0.10, GNU Lesser General Public License 2.1 or later.
   Source: https://github.com/danfickle/openhtmltopdf
+  NetPy adds a tracked locale jar beside the master jar, setting only its category to Base IDE.
+  The master jar and its display name are unchanged.
+
+Close Editor Tabs Left and Right 1.0.7
+  Apache License 2.0. Authors: Fabian Bahle and original author Alexander Yastrebov.
+  Unmodified publisher NBM from Maven Central, pinned by URL and SHA256 in pins.json and BUILD.txt.
+  Source: https://github.com/funfried/nb-editor-close-left-right, tag v1.0.7,
+  commit 0b25b1e57dda1056b5fcf0fd6f1bd50fdecf0d7b.
+  Plugin licence: app/netpy/licenses/de.funfried.netbeans.plugins.nb.editor.close.left.right.txt.
+  Bundled Apache Commons Lang 3.17.0: Apache License 2.0, The Apache Software Foundation.
+  Its unchanged texts are app/netpy/licenses/commons-lang3-3.17.0-LICENSE.txt and
+  app/netpy/licenses/commons-lang3-3.17.0-NOTICE.txt, copied from its bundled jar.
 
 AI Coder plugin (a fork of chrisjq/AICoderNetBeansPlugin)
   MIT License, Copyright (c) 2026 Chris Quin; the text is in

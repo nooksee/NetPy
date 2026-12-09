@@ -41,8 +41,47 @@ def test_configure_moves_both_roots_and_says_so(tmp_path):
     assert 'DEFAULT_USERDIR_ROOT="${HOME}/.netpy"\nnetbeans_default_userdir="${DEFAULT_USERDIR_ROOT}/32"' in s
     assert 'DEFAULT_CACHEDIR_ROOT="${HOME}/.cache/netpy"' in s and 'netbeans_jdkhome="${BASEDIR}/jdk"' in s
     assert '-J-Dnetbeans.python.lsp.dir=\\"${BASEDIR}/netpy/pythonlsp\\"' in s
+    assert s.count('-J-Dnetbeans.projects.dir=\\"${HOME}/NetPyProjects\\"') == 1
     assert s.startswith(assemble.CHANGED)
     assert (tmp_path / 'netbeans.conf.orig').exists()
+
+
+def test_plugin_locale_jar_preserves_master_and_name_and_tracks_crc(tmp_path):
+    import zlib
+    cluster = tmp_path / 'netpy'
+    (cluster / 'modules').mkdir(parents=True)
+    (cluster / 'update_tracking').mkdir()
+    master = cluster / 'modules/org-example-markdown.jar'
+    master.write_bytes(jar_bytes({'OpenIDE-Module-Localizing-Bundle': 'actual/path/Bundle.properties'},
+                                {'actual/path/Bundle.properties': 'OpenIDE-Module-Name=Kept Name\nOpenIDE-Module-Display-Category=Editing\n'}))
+    original = master.read_bytes()
+    tracking = cluster / 'update_tracking/org-example-markdown.xml'
+    tracking.write_text('<module><module_version><file crc="1" name="modules/org-example-markdown.jar"/></module_version></module>')
+    locale = assemble.plugin_branding(cluster, 'org.example.markdown', {'OpenIDE-Module-Display-Category': 'Base IDE'})
+    assert master.read_bytes() == original
+    with zipfile.ZipFile(locale) as z:
+        text = z.read('actual/path/Bundle_nb.properties').decode('iso-8859-1')
+        assert 'OpenIDE-Module-Display-Category=Base IDE\n' in text
+        assert 'OpenIDE-Module-Name' not in text
+    assert 'name="modules/locale/org-example-markdown_nb.jar"' in tracking.read_text()
+    assert 'crc="%d"' % (zlib.crc32(locale.read_bytes()) & 0xffffffff) in tracking.read_text()
+
+
+@pytest.mark.parametrize('text', ['OpenIDE-Module-Name=Kept\n',
+                                'OpenIDE-Module-Display-Category=one\nOpenIDE-Module-Display-Category=two\n'])
+def test_plugin_branding_refuses_missing_or_duplicate_master_key(tmp_path, text):
+    cluster = tmp_path / 'netpy'
+    (cluster / 'modules').mkdir(parents=True)
+    (cluster / 'update_tracking').mkdir()
+    master = cluster / 'modules/org-example-markdown.jar'
+    master.write_bytes(jar_bytes({'OpenIDE-Module-Localizing-Bundle': 'actual/Bundle.properties'}, {'actual/Bundle.properties': text}))
+    track = cluster / 'update_tracking/org-example-markdown.xml'
+    track.write_text('<module><module_version></module_version></module>')
+    before = master.read_bytes(), track.read_bytes()
+    with pytest.raises(SystemExit):
+        assemble.plugin_branding(cluster, 'org.example.markdown', {'OpenIDE-Module-Display-Category': 'Base IDE'})
+    assert before == (master.read_bytes(), track.read_bytes())
+    assert not list(cluster.glob('modules/locale/*.jar'))
 
 
 def test_the_licence_text_comes_out_of_info_xml_unescaped():
