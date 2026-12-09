@@ -73,6 +73,36 @@ def branding(version: str) -> dict:
     }
 
 
+def plugin_branding(cluster: Path, codename: str, values: dict) -> Path:
+    """Write one tracked locale jar; leave the master unchanged and validate its declared keys first."""
+    dash = codename.split('/')[0].replace('.', '-')
+    master = cluster / 'modules' / (dash + '.jar')
+    with zipfile.ZipFile(master) as z:
+        bundle = archive.manifest(z.read('META-INF/MANIFEST.MF')).get('OpenIDE-Module-Localizing-Bundle', '')
+        if not bundle.endswith('.properties') or z.namelist().count(bundle) != 1:
+            raise SystemExit('refused: %s has no single declared localizing bundle' % master.name)
+        if bundle.startswith('/') or '..' in bundle.split('/'):
+            raise SystemExit('refused: unsafe localizing bundle in ' + master.name)
+        text = z.read(bundle).decode('iso-8859-1')
+    for key in values:
+        if len(re.findall(r'(?m)^%s=.*$' % re.escape(key), text)) != 1:
+            raise SystemExit('refused: %s has not exactly one %s' % (master.name, key))
+    rel = 'modules/locale/%s_nb.jar' % dash
+    locale = cluster / rel
+    track = cluster / 'update_tracking' / (dash + '.xml')
+    tracking = track.read_text()
+    if locale.exists() or rel in tracking or tracking.count('</module_version>') != 1:
+        raise SystemExit('refused: duplicate locale jar or ambiguous tracking for ' + codename)
+    content = CHANGED + 'plugin locale overrides.\n' + ''.join('%s=%s\n' % (k, v) for k, v in sorted(values.items()))
+    data = content.encode('iso-8859-1')
+    locale.parent.mkdir(exist_ok=True)
+    with zipfile.ZipFile(locale, 'w', zipfile.ZIP_DEFLATED) as z:
+        z.writestr(bundle[:-len('.properties')] + '_nb.properties', data)
+    row = '        <file crc="%d" name="%s"/>\n' % (zlib.crc32(locale.read_bytes()) & 0xffffffff, rel)
+    track.write_text(tracking.replace('</module_version>', row + '    </module_version>'))
+    return locale
+
+
 def configure(conf: Path) -> None:
     shutil.copy2(conf, str(conf) + '.orig')
     s = conf.read_text()
@@ -94,10 +124,11 @@ def configure(conf: Path) -> None:
     if '-J-Xmx' in s.split(o, 1)[1].split('"', 1)[0]:
         raise SystemExit('refused: netbeans.conf already sets -J-Xmx')
     rep(o, o + '-J-Xmx4g -J-Dnetbeans.python.lsp.dir=\\"${BASEDIR}/%s/pythonlsp\\" '
+           '-J-Dnetbeans.projects.dir=\\"${HOME}/NetPyProjects\\" '
            '-J-Daicoder.store.dir=\\"${DEFAULT_USERDIR_ROOT}/.aicoder\\" '
            '-J-Djavafx.cachedir=\\"${DEFAULT_CACHEDIR_ROOT}/openjfx\\" ' % CLUSTER)
     s = (CHANGED + 'the user folder and cache roots (~/.netpy, ~/.cache/netpy), the bundled Java\n# (${BASEDIR}/jdk), '
-         '-J-Xmx4g, -J-Dnetbeans.python.lsp.dir, -J-Daicoder.store.dir and\n# -J-Djavafx.cachedir. The archive\'s own file is netbeans.conf.orig.\n') + s
+         '-J-Xmx4g, -J-Dnetbeans.python.lsp.dir, -J-Dnetbeans.projects.dir,\n# -J-Daicoder.store.dir and -J-Djavafx.cachedir. The archive\'s own file is netbeans.conf.orig.\n') + s
     conf.write_text(s)
 
 
@@ -188,15 +219,66 @@ def add_plugin(cdir: Path, nbm: Path) -> tuple:
     return nbm.name, codename, spec, pins.digest(nbm), len(entries)
 
 
+def plugin_licences(cluster: Path, pin: dict) -> None:
+    """Retain unchanged licence and NOTICE entries from each verified bundled library."""
+    for library in pin.get('libraries', []):
+        jar = cluster / library['file']
+        pins.check(library, jar)
+        with zipfile.ZipFile(jar) as z:
+            for entry, name in library['texts'].items():
+                if Path(name).name != name:
+                    raise SystemExit('refused: unsafe licence filename: ' + name)
+                data = z.read(entry)
+                if not data.strip():
+                    raise SystemExit('refused: empty library licence: ' + entry)
+                dest = cluster / 'licenses' / name
+                if dest.exists():
+                    raise SystemExit('refused: duplicate library licence: ' + name)
+                dest.write_bytes(data)
+
+
+def resolve_plugins(cache: Path, plugdir: Path, p: dict = None) -> list:
+    """The same validated built, nb-javac and publisher inputs for planning and assembly."""
+    p = pins.load() if p is None else p
+    inputs = sorted(plugdir.glob('*.nbm')) + [cache / p['nbjavac']['file']]
+    inputs += [cache / pin['file'] for pin in p.get('downloaded_plugins', [])]
+    plugin_records(cache, p, inputs)
+    return inputs
+
+
 def plugin_records(cache: Path, p: dict, plugins: list) -> dict:
-    """{nbm path: its build record, or None for nb-javac}. Refuses unless the plugins are exactly nb-javac (the
-    pinned download, checked against its pin) and one nbm per pins.json plugin, each with a build record (fetch.py)
-    whose name, repository and commit match its pin and whose sha256 matches the nbm itself."""
-    out, seen = {}, set()
+    """Validate exactly the source builds, nb-javac and pinned publisher NBMs, without inventing build records."""
+    out, seen, paths = {}, set(), set()
     nbjavac = (cache / p['nbjavac']['file']).resolve()
     by_name = {pl['name']: pl for pl in p['plugins']}
+    downloads = {(cache / pl['file']).resolve(): pl for pl in p.get('downloaded_plugins', [])}
+    if len(downloads) != len(p.get('downloaded_plugins', [])):
+        raise SystemExit('refused: duplicate pinned download path')
     for n in plugins:
         n = Path(n)
+        resolved = n.resolve()
+        if resolved in paths:
+            raise SystemExit('refused: duplicate plugin input: ' + n.name)
+        paths.add(resolved)
+        if not n.is_file():
+            raise SystemExit('refused: missing plugin input: ' + n.name)
+        if resolved in downloads:
+            pin = downloads[resolved]
+            pins.check(pin, n)
+            if n.name != pin['file']:
+                raise SystemExit('refused: downloaded plugin filename differs from pin: ' + n.name)
+            with zipfile.ZipFile(n) as z:
+                info = z.read('Info/info.xml').decode('utf-8')
+            fields = {'module': 'OpenIDE-Module', 'name': 'OpenIDE-Module-Name', 'version': 'OpenIDE-Module-Specification-Version'}
+            for key, attr in fields.items():
+                found = re.findall(r'\b%s="([^"]+)"' % attr, info)
+                if found != [pin[key]]:
+                    raise SystemExit('refused: downloaded plugin %s differs from pin: %s' % (key, n.name))
+            if pin['name'] in seen or pin['name'] in by_name or pin['name'] == 'nbjavac':
+                raise SystemExit('refused: duplicate plugin name: ' + pin['name'])
+            seen.add(pin['name'])
+            out[str(n)] = dict(pin, kind='download')
+            continue
         if n.resolve() == nbjavac:
             pins.check(p['nbjavac'], n)
             out[str(n)] = None
@@ -215,7 +297,7 @@ def plugin_records(cache: Path, p: dict, plugins: list) -> dict:
             raise SystemExit('refused: %s is not the one nbm pins.json names for %s' % (n.name, rec['name']))
         seen.add(rec['name'])
         out[str(n)] = rec
-    missing = sorted((set(by_name) | {'nbjavac'}) - seen)
+    missing = sorted((set(by_name) | {'nbjavac'} | {pl['name'] for pl in downloads.values()}) - seen)
     if missing:
         raise SystemExit('refused: no nbm for: ' + ', '.join(missing))
     return out
@@ -229,6 +311,8 @@ def assemble(cache: Path, keep_file: Path, outdir: Path, plugins: list) -> Path:
         raise SystemExit('refused: %s exists' % outdir)
     for key in ('netbeans', 'jdk', 'nbjavac'):
         pins.check(p[key], cache / p[key]['file'])
+    for pin in p.get('downloaded_metadata', []):
+        pins.check(pin, cache / pin['file'])
     print('downloads match pins.json')
     zip_path = cache / p['netbeans']['file']
     top = outdir / ('netpy-' + version)
@@ -293,6 +377,12 @@ def assemble(cache: Path, keep_file: Path, outdir: Path, plugins: list) -> Path:
     rows = [add_plugin(cdir, Path(n)) for n in plugins]
     for r in rows:
         print('plugin %s: %s %s' % r[:3])
+    for nbm, row in zip(plugins, rows):
+        record = records[str(nbm)]
+        if record is not None and record.get('kind') == 'download':
+            plugin_licences(cdir, record)
+        if record is not None and record.get('name') == 'NetPy-Markdown':
+            plugin_branding(cdir, row[1], {'OpenIDE-Module-Display-Category': 'Base IDE'})
     clusters = app / 'etc' / 'netbeans.clusters'
     s = clusters.read_text()
     if not re.search(r'^%s$' % CLUSTER, s, re.M):
@@ -314,6 +404,8 @@ def assemble(cache: Path, keep_file: Path, outdir: Path, plugins: list) -> Path:
             f.write('  %s: %s\n' % (p[key]['file'], p[key]['url']))
         for pl in p['plugins']:
             f.write('  %s: %s commit %s (branch %s; tag netpy-%s)\n' % (pl['name'], pl['repo'], pl['commit'], pl['branch'], version))
+        for pl in p.get('downloaded_plugins', []):
+            f.write('  %s %s: %s sha256 %s (unmodified publisher download)\n' % (pl['name'], pl['version'], pl['url'], pl['sha256']))
         f.write('  NetPy itself: https://github.com/nooksee/NetPy (tag v%s)\n' % version)
     for f in ('install.sh', 'uninstall.sh'):
         shutil.copy2(REPO / 'installer' / f, top / f)
@@ -339,6 +431,9 @@ def assemble(cache: Path, keep_file: Path, outdir: Path, plugins: list) -> Path:
             m = records[str(nbm)]
             if m is None:
                 f.write('plugin %s %s %s sha256 %s (pinned download, checked against pins.json)\n' % (r[1], r[2], r[0], r[3]))
+            elif m.get('kind') == 'download':
+                f.write('plugin %s %s %s sha256 %s upstream download %s; source %s\n'
+                        % (r[1], r[2], r[0], r[3], m['url'], m.get('source', 'named in pins.json')))
             else:
                 f.write('plugin %s %s %s sha256 %s built from %s commit %s; tests: %s\n'
                         % (r[1], r[2], r[0], r[3], m['repo'], m['commit'], m['tests']))

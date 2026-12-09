@@ -28,6 +28,45 @@
     },
     "license": "GPL-2.0 with the Classpath Exception"
   },
+  "downloaded_plugins": [
+    {
+      "name": "Close Editor Tabs Left and Right",
+      "file": "nb-editor-close-left-right-1.0.7.nbm",
+      "module": "de.funfried.netbeans.plugins.nb.editor.close.left.right",
+      "version": "1.0.7",
+      "url": "https://repo.maven.apache.org/maven2/de/funfried/netbeans/plugins/nb-editor-close-left-right/1.0.7/nb-editor-close-left-right-1.0.7.nbm",
+      "sha256": "1452f6ee050bd602840e31a881011a2164da6aefc0088d61c7bbc4a40a786c13",
+      "source": "https://github.com/funfried/nb-editor-close-left-right/tree/0b25b1e57dda1056b5fcf0fd6f1bd50fdecf0d7b (tag v1.0.7)",
+      "license": "Apache-2.0",
+      "libraries": [
+        {
+          "file": "modules/ext/de.funfried.netbeans.plugins.nb-editor-close-left-right/org-apache-commons/commons-lang3.jar",
+          "sha256": "6ee731df5c8e5a2976a1ca023b6bb320ea8d3539fbe64c8a1d5cb765127c33b4",
+          "texts": {
+            "META-INF/LICENSE.txt": "commons-lang3-3.17.0-LICENSE.txt",
+            "META-INF/NOTICE.txt": "commons-lang3-3.17.0-NOTICE.txt"
+          }
+        }
+      ]
+    }
+  ],
+  "downloaded_metadata": [
+    {
+      "file": "m2/org/apache/commons/commons-lang3/3.17.0/commons-lang3-3.17.0.pom",
+      "url": "https://repo.maven.apache.org/maven2/org/apache/commons/commons-lang3/3.17.0/commons-lang3-3.17.0.pom",
+      "sha256": "351c6e4940e939b1f330df47f60f13ba383db81ee008181af541f3a2a6d2a56c"
+    },
+    {
+      "file": "m2/org/apache/commons/commons-parent/73/commons-parent-73.pom",
+      "url": "https://repo.maven.apache.org/maven2/org/apache/commons/commons-parent/73/commons-parent-73.pom",
+      "sha256": "4ed44560b07f8448479dfd1e83a422ba4e83e60b36e51b2871ac502a6d5c1bea"
+    },
+    {
+      "file": "m2/org/apache/apache/33/apache-33.pom",
+      "url": "https://repo.maven.apache.org/maven2/org/apache/apache/33/apache-33.pom",
+      "sha256": "d78bd8524c5f8380a190a6525686629a95dfe512df21111383a6d8c0923a4415"
+    }
+  ],
   "plugins": [
     {
       "name": "NetPy-Python",

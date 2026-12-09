@@ -42,6 +42,14 @@ def fetch(cache: Path) -> None:
             download(p[key]['url'], dest)
         pins.check(p[key], dest)
         print('ok %s' % dest.name)
+    for pin in p.get('downloaded_plugins', []) + p.get('downloaded_metadata', []):
+        dest = cache / pin['file']
+        dest.parent.mkdir(parents=True, exist_ok=True)
+        if not dest.exists():
+            print('downloading %s' % dest.name, flush=True)
+            download(pin['url'], dest)
+        pins.check(pin, dest)
+        print('ok %s' % dest.name)
     sig = p['nbjavac']['signature']
     if not shutil.which('gpg'):
         print('note: gpg not found; nb-javac checked by digest only')

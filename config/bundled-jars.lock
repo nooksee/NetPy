@@ -1,5 +1,6 @@
 # NetPy: every library jar the plugins bundle (app/netpy/modules/ext), by sha256. netpy-build assemble refuses
 # a package whose jars differ from this list in any way. A deliberate update: netpy-build lock-jars, then review and commit.
+6ee731df5c8e5a2976a1ca023b6bb320ea8d3539fbe64c8a1d5cb765127c33b4  modules/ext/de.funfried.netbeans.plugins.nb-editor-close-left-right/org-apache-commons/commons-lang3.jar
 fa1272c026b500338dae2997f5ea4b02c632f54769de9649a6a390ca1cb234be  modules/ext/io.github.albilu.python/com-electronwill-night-config/core.jar
 c0a69bb6e3dadebb183184b57f92b865c9fd7c8191f37133a70e519ac09dad11  modules/ext/io.github.albilu.python/com-electronwill-night-config/toml.jar
 55ceb418c9e8138c4fcf62e213c4c814d89e8a84c827d395407cbecba5d791e7  modules/ext/io.github.albilu.python/com-ethlo-time/itu.jar
